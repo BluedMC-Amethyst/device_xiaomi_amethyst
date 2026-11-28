@@ -561,3 +561,21 @@ if [ -f /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies ]; then
     gpu_freq=`cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies` 2> /dev/null
     setprop vendor.gpu.available_frequencies "$gpu_freq"
 fi
+
+# amethyst: the board is second-sourced (Awinic AW88261 or FourSemi FS1945).
+# AGM and PAL choose the ACDB, mixer paths and speaker protection from
+# /sys/kernel/smartpa/smartpa_type, which aw882xx_dlkm sets when it probes
+# the amps. The audio HAL starts with class hal right after early-boot; if
+# the amps have not probed yet it reads "none" and loads the Awinic set,
+# which on an FS1945 unit fails every speaker graph (AR_ENOTEXIST). Hold
+# early-boot until the type is known, for at most 5 seconds.
+smartpa=/sys/kernel/smartpa/smartpa_type
+smartpa_wait=0
+while [ $smartpa_wait -lt 50 ]; do
+    if [ -f $smartpa ] && [ "`cat $smartpa 2> /dev/null`" != "none" ]; then
+        break
+    fi
+    sleep 0.1
+    smartpa_wait=$((smartpa_wait + 1))
+done
+log -t init.qcom.early_boot "smartpa_type=`cat $smartpa 2> /dev/null` after $((smartpa_wait * 100)) ms"
