@@ -64,6 +64,13 @@
     <!-- If this is true, the screen will come on when you unplug usb/power/whatever. -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
 
+    <!-- Analog USB-C headsets (no DAC) are detected by MBHC/FSA4480 and
+         typec_analog_acc, which report through ASoC jack input devices
+         (SW_HEADPHONE_INSERT/SW_MICROPHONE_INSERT). There is no legacy
+         h2w switch class on GKI, so WiredAccessoryManager must read input
+         events or it never sees the headset. -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+
     <!-- Boolean indicating whether the HWC setColorTransform function can be performed efficiently
          in hardware. -->
     <bool name="config_setColorTransformAccelerated">true</bool>
