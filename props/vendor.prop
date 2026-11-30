@@ -203,7 +203,6 @@ debug.hwui.skia_tracing_enabled=false
 debug.hwui.use_hint_manager=true
 debug.hwui.skia_use_perfetto_track_events=false
 debug.hwui.show_overdraw=false
-debug.renderengine.graphite=true
 debug.stagefright.renderengine.backend=threaded
 renderthread.skia.reduceopstasksplitting=true
 ro.egl.blobcache.multifile=true
