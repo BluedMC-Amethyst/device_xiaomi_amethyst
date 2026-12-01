@@ -563,19 +563,20 @@ if [ -f /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies ]; then
 fi
 
 # amethyst: the board is second-sourced (Awinic AW88261 or FourSemi FS1945).
-# AGM and PAL choose the ACDB, mixer paths and speaker protection from
-# /sys/kernel/smartpa/smartpa_type, which aw882xx_dlkm sets when it probes
-# the amps. The audio HAL starts with class hal right after early-boot; if
-# the amps have not probed yet it reads "none" and loads the Awinic set,
-# which on an FS1945 unit fails every speaker graph (AR_ENOTEXIST). Hold
-# early-boot until the type is known, for at most 5 seconds.
-smartpa=/sys/kernel/smartpa/smartpa_type
-smartpa_wait=0
-while [ $smartpa_wait -lt 50 ]; do
-    if [ -f $smartpa ] && [ "`cat $smartpa 2> /dev/null`" != "none" ]; then
-        break
-    fi
-    sleep 0.1
-    smartpa_wait=$((smartpa_wait + 1))
-done
-log -t init.qcom.early_boot "smartpa_type=`cat $smartpa 2> /dev/null` after $((smartpa_wait * 100)) ms"
+# Xiaomi's audio.primary.volcano.so calls AudioDevice::init_smartpa_type()
+# before pal_init()/agm_init(), so it uses whatever
+# persist.vendor.audio.pa.smartpa_type holds when vendor.audio-hal starts. On a
+# clean flash that property is empty and the HAL locks into Awinic mode, which
+# fails every speaker graph on an FS1945 unit (-95 / AR_ENOTEXIST) until a
+# reboot. /sys/kernel/smartpa/smartpa_type is only created by machine_dlkm
+# once the ADSP is up, usually after early-boot, so copy it here when it
+# already exists; init.target.rc restarts the HAL once for the first-boot case.
+if [ -r /sys/kernel/smartpa/smartpa_type ]; then
+    smartpa_type=`cat /sys/kernel/smartpa/smartpa_type 2> /dev/null`
+    case "$smartpa_type" in
+        aw882xx|fs19xx|sia91xx|tfa98xx|aw884xx)
+            setprop vendor.audio.smartpa.ready 1
+            setprop persist.vendor.audio.pa.smartpa_type "$smartpa_type"
+            ;;
+    esac
+fi

@@ -726,3 +726,41 @@ service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service
     socket audio_us_socket_0 seqpacket 0666 system system
     onrestart restart audioserver
 
+
+# amethyst: on a clean flash persist.vendor.audio.pa.smartpa_type is still
+# empty when vendor.audio-hal starts (machine_dlkm creates the smartpa sysfs
+# node only after the ADSP boots), so the HAL locks into Awinic mode. agm_init()
+# then stores the real type; when that is not Awinic, restart the HAL once with
+# stop/start (not onrestart, see b/159966243) so it picks the right mode.
+# Based on Daxandere/android_device_xiaomi_amethyst b56d18054.
+on early-boot && property:persist.vendor.audio.pa.smartpa_type=fs19xx
+    setprop vendor.audio.smartpa.ready 1
+
+on early-boot && property:persist.vendor.audio.pa.smartpa_type=sia91xx
+    setprop vendor.audio.smartpa.ready 1
+
+on early-boot && property:persist.vendor.audio.pa.smartpa_type=tfa98xx
+    setprop vendor.audio.smartpa.ready 1
+
+on early-boot && property:persist.vendor.audio.pa.smartpa_type=aw884xx
+    setprop vendor.audio.smartpa.ready 1
+
+on property:persist.vendor.audio.pa.smartpa_type=fs19xx && property:init.svc.vendor.audio-hal=running && property:vendor.audio.smartpa.ready=""
+    setprop vendor.audio.smartpa.ready 1
+    stop vendor.audio-hal
+    start vendor.audio-hal
+
+on property:persist.vendor.audio.pa.smartpa_type=sia91xx && property:init.svc.vendor.audio-hal=running && property:vendor.audio.smartpa.ready=""
+    setprop vendor.audio.smartpa.ready 1
+    stop vendor.audio-hal
+    start vendor.audio-hal
+
+on property:persist.vendor.audio.pa.smartpa_type=tfa98xx && property:init.svc.vendor.audio-hal=running && property:vendor.audio.smartpa.ready=""
+    setprop vendor.audio.smartpa.ready 1
+    stop vendor.audio-hal
+    start vendor.audio-hal
+
+on property:persist.vendor.audio.pa.smartpa_type=aw884xx && property:init.svc.vendor.audio-hal=running && property:vendor.audio.smartpa.ready=""
+    setprop vendor.audio.smartpa.ready 1
+    stop vendor.audio-hal
+    start vendor.audio-hal
