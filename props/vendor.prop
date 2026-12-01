@@ -109,10 +109,16 @@ vendor.display.enable_async_vds_creation=1
 vendor.display.enable_dpps_dynamic_fps=0
 vendor.display.enable_hdr10_gpu_target=1
 vendor.display.enable_optimize_refresh=0
-# Make the composer back virtual displays with its GPU path instead of DPU
-# writeback. The writeback block rejects the UBWC NV12 buffers that the screen
-# recorder and WFD encoders request ("invalid output format:3231564e").
-vendor.display.vds_allow_hwc=0
+# Virtual display routing, same as HyperOS. QTI SurfaceFlinger
+# (canAllocateHwcDisplayIdForVDS) reads these two props:
+# - vendor.display.vds_allow_hwc=1: WFD displays (PRIVATE_WFD + VIDEO_ENCODER
+#   usage) go to HWC writeback. Without it SurfaceFlinger composes them on the
+#   GPU and wfdservice crashes with "SMS Pixel Format Mismatch".
+# - debug.sf.enable_hwc_vds=0 (below): every other virtual display (screen
+#   recorder, Cast mirroring) stays on the GPU. Volcano's writeback block has
+#   no UBWC (no SDE_FEATURE_WB_UBWC in the msm_drm catalog), so it rejects the
+#   UBWC NV12 encoder buffers ("invalid output format:3231564e").
+vendor.display.vds_allow_hwc=1
 
 # DPM
 persist.vendor.dpm.vndr.feature=1
@@ -151,11 +157,8 @@ debug.sf.disable_client_composition_cache=0
 debug.sf.enable_gl_backpressure=0
 debug.sf.enable_transaction_tracing=false
 debug.sf.layer_caching_active_layer_timeout_ms=1000
-# Keep virtual displays on HWC so WFD gets the buffer format it expects;
-# without this SurfaceFlinger composes them itself and wfdservice crashes with
-# "SMS Pixel Format Mismatch". vendor.display.vds_allow_hwc=0 above keeps the
-# composer off DPU writeback, so screen recording keeps working.
-debug.sf.enable_hwc_vds=1
+# See vendor.display.vds_allow_hwc above.
+debug.sf.enable_hwc_vds=0
 debug.sf.early.app.duration=13666666
 debug.sf.early.sf.duration=12333333
 debug.sf.earlyGl.app.duration=13666666
