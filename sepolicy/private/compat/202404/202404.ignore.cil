@@ -1,0 +1,8 @@
+;; new_objects - types added in amethyst's public (system_ext) policy with no analogue in 202404
+;; policy, so they need no compatibility mapping. Listed here to pass the treble sepolicy tests.
+(typeattribute new_objects)
+(typeattributeset new_objects
+  ( devicesettings_app
+    hal_bluetooth_coex_service
+    settingslib_prop
+  ))
