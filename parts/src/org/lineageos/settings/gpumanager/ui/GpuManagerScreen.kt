@@ -196,6 +196,19 @@ fun GpuManagerScreen(
                 }
             }
 
+            if (uiState.boostSupported) {
+                item {
+                    AnimatedEntrance(visible = visible, index = 4) {
+                        GpuSwitchPreference(
+                            title = stringResource(R.string.gpu_boost_title),
+                            summary = stringResource(R.string.gpu_boost_summary),
+                            checked = uiState.boostEnabled,
+                            onCheckedChange = { viewModel.setBoostEnabled(it) }
+                        )
+                    }
+                }
+            }
+
             item {
                 AnimatedEntrance(visible = visible, index = 4) {
                     CategoryHeader(stringResource(R.string.gpu_power_title))

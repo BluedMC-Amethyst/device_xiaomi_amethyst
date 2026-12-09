@@ -26,6 +26,7 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
 
     private val gpuUtils = GpuManagerUtils()
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val boostPrefs = boostPrefs(application)
 
     data class GpuState(
         val gpuModel: String = "",
@@ -43,7 +44,9 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         val forceRailOn: Boolean = false,
         val forceNoNap: Boolean = false,
         val busSplit: Boolean = false,
-        val applyOnBoot: Boolean = false
+        val applyOnBoot: Boolean = false,
+        val boostSupported: Boolean = false,
+        val boostEnabled: Boolean = false
     )
 
     private val _uiState = MutableStateFlow(GpuState())
@@ -59,8 +62,12 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
             ?: gpuUtils.getCurrentGovernor()
         val minFreq = prefs.getString(PREF_MIN_FREQ, null)
             ?: gpuUtils.getCurrentMinFrequency()
-        val maxFreq = prefs.getString(PREF_MAX_FREQ, null)
-            ?: gpuUtils.getCurrentMaxFrequency()
+        val boostSupported = gpuUtils.isBoostSupported()
+        val boostEnabled = boostSupported && gpuUtils.getBoostEnabled()
+        val frequencies = gpuUtils.getSelectableFrequencies(boostEnabled)?.toList() ?: emptyList()
+        val maxFreq = clampToSelectable(
+            prefs.getString(PREF_MAX_FREQ, null) ?: gpuUtils.getCurrentMaxFrequency(),
+            frequencies)
         _uiState.update {
             it.copy(
                 gpuModel = gpuUtils.getGpuModel(),
@@ -68,13 +75,15 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
                 availableGovernors = gpuUtils.getAvailableGovernors().toList(),
                 currentMinFreq = minFreq,
                 currentMaxFreq = maxFreq,
-                availableFrequencies = gpuUtils.getAvailableFrequencies()?.toList() ?: emptyList(),
+                availableFrequencies = frequencies,
                 forceClkOn = prefs.getBoolean(PREF_FORCE_CLK_ON, gpuUtils.getForceClkOn()),
                 forceBusOn = prefs.getBoolean(PREF_FORCE_BUS_ON, gpuUtils.getForceBusOn()),
                 forceRailOn = prefs.getBoolean(PREF_FORCE_RAIL_ON, gpuUtils.getForceRailOn()),
                 forceNoNap = prefs.getBoolean(PREF_FORCE_NO_NAP, gpuUtils.getForceNoNap()),
                 busSplit = prefs.getBoolean(PREF_BUS_SPLIT, gpuUtils.getBusSplit()),
-                applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false)
+                applyOnBoot = prefs.getBoolean(PREF_APPLY_ON_BOOT, false),
+                boostSupported = boostSupported,
+                boostEnabled = boostEnabled
             )
         }
         updateDynamicInfo()
@@ -137,6 +146,42 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         prefs.edit().putBoolean(PREF_APPLY_ON_BOOT, enabled).apply()
     }
 
+    /*
+     * Applied at once rather than with the Apply button: it only moves the
+     * driver's max_pwrlevel cap, and it is restored at every boot from
+     * device-protected storage (ApplyOnBootReceiver), independent of
+     * "apply on boot".
+     */
+    fun setBoostEnabled(enabled: Boolean) {
+        if (!_uiState.value.boostSupported) return
+        gpuUtils.setBoostEnabled(enabled)
+        boostPrefs.edit().putBoolean(PREF_GPU_BOOST, enabled).apply()
+        val frequencies = gpuUtils.getSelectableFrequencies(enabled)?.toList() ?: emptyList()
+        val current = _uiState.value
+        val maxFreq = when {
+            // Turning boost on from the old top: let devfreq reach the boost level.
+            enabled && current.currentMaxFreq == frequencies.getOrNull(1) -> GpuManagerUtils.BOOST_FREQ
+            else -> clampToSelectable(current.currentMaxFreq, frequencies)
+        }
+        if (maxFreq != current.currentMaxFreq) {
+            gpuUtils.setFrequencyRange(current.currentMinFreq, maxFreq)
+            prefs.edit().putString(PREF_MAX_FREQ, maxFreq).apply()
+        }
+        _uiState.update {
+            it.copy(
+                boostEnabled = enabled,
+                availableFrequencies = frequencies,
+                currentMaxFreq = maxFreq
+            )
+        }
+    }
+
+    private fun clampToSelectable(freq: String, frequencies: List<String>): String {
+        if (frequencies.isEmpty() || freq in frequencies) return freq
+        val value = freq.toLongOrNull() ?: return frequencies.first()
+        return frequencies.firstOrNull { (it.toLongOrNull() ?: 0L) <= value } ?: frequencies.last()
+    }
+
     fun applySettings() {
         val state = _uiState.value
         gpuUtils.setGovernor(state.currentGovernor)
@@ -160,6 +205,7 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun resetSettings() {
         prefs.edit().clear().apply()
+        boostPrefs.edit().putBoolean(PREF_GPU_BOOST, false).apply()
         gpuUtils.resetToDefaults()
         loadInitialState()
     }
@@ -175,5 +221,13 @@ class GpuManagerViewModel(application: Application) : AndroidViewModel(applicati
         const val PREF_FORCE_NO_NAP = "force_no_nap"
         const val PREF_BUS_SPLIT = "bus_split"
         const val PREF_APPLY_ON_BOOT = "apply_on_boot"
+
+        // Device-protected, so the boot receiver can restore it before unlock.
+        const val BOOST_PREFS_NAME = "gpu_boost"
+        const val PREF_GPU_BOOST = "gpu_boost"
+
+        fun boostPrefs(context: Context) =
+            context.createDeviceProtectedStorageContext()
+                .getSharedPreferences(BOOST_PREFS_NAME, Context.MODE_PRIVATE)
     }
 }

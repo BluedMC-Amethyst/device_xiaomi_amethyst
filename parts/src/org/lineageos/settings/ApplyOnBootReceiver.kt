@@ -20,6 +20,9 @@ class ApplyOnBootReceiver : BroadcastReceiver() {
             Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
                 if (!hasApplied) {
                     hasApplied = true
+                    // First: it reads device-protected storage, so it works
+                    // at LOCKED_BOOT_COMPLETED.
+                    applyGpuBoost(context)
                     applyKernelSettings(context)
                     applyGpuSettings(context)
                 }
@@ -56,6 +59,16 @@ class ApplyOnBootReceiver : BroadcastReceiver() {
             KernelManagerUtils.setFrequencyRange(
                 KernelManagerUtils.PRIME_CLUSTER, primeMin, primeMax)
         }
+    }
+
+    /*
+     * init.qcom.early_boot.sh caps FC_AB GPUs at 1050 MHz on every boot;
+     * lift the cap again if the user turned GPU boost on.
+     */
+    private fun applyGpuBoost(context: Context) {
+        if (!GpuManagerViewModel.boostPrefs(context)
+                .getBoolean(GpuManagerViewModel.PREF_GPU_BOOST, false)) return
+        GpuManagerUtils().setBoostEnabled(true)
     }
 
     private fun applyGpuSettings(context: Context) {
