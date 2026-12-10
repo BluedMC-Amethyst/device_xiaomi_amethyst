@@ -580,19 +580,3 @@ if [ -r /sys/kernel/smartpa/smartpa_type ]; then
             ;;
     esac
 fi
-
-# amethyst: the FC_AB GPU table carries the FC_AC 1150 MHz level as level 0
-# (sm7635-devicetrees volcano-gpu-pwrlevels.dtsi). FC_AB parts are not binned
-# for it, so keep them at level 1 (1050 MHz, the stock FC_AB top) unless the
-# user turns on GPU boost in XiaomiParts, which lowers max_pwrlevel to 0.
-# FC_AC parts (1150 MHz is their stock top) and stock DTBs (1050 MHz top) are
-# left alone.
-gpu_dir=/sys/class/kgsl/kgsl-3d0
-if [ -w $gpu_dir/max_pwrlevel ] && [ -r /sys/devices/soc0/feature_code ]; then
-    feature_code=`cat /sys/devices/soc0/feature_code 2> /dev/null`
-    gpu_top=`cat $gpu_dir/gpu_available_frequencies 2> /dev/null`
-    gpu_top=${gpu_top%% *}
-    if [ "$feature_code" = "AB" ] && [ "$gpu_top" = "1150000000" ]; then
-        echo 1 > $gpu_dir/max_pwrlevel
-    fi
-fi

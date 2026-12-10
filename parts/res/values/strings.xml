@@ -161,8 +161,6 @@
     <string name="gpu_info_category">GPU Information</string>
     <string name="gpu_settings_category">GPU Settings</string>
     <string name="gpu_advanced_category">Advanced Settings</string>
-    <string name="gpu_boost_title">GPU boost (1150 MHz)</string>
-    <string name="gpu_boost_summary">Experimental. Unlocks the 1150 MHz GPU level that higher-binned chips of this SoC run at. This chip was not factory-validated at that speed, so if games glitch or freeze, or the phone reboots, turn it off. Applies immediately.</string>
     <string name="gpu_info_summary">Manage GPU frequency scaling and power settings. Changes may affect performance and battery life.</string>
 
     <!-- Amethyst Parts -->

@@ -35,18 +35,6 @@ class GpuManagerUtils {
         private const val GPU_FORCE_RAIL_ON = "$GPU_BASE_PATH/force_rail_on"
         private const val GPU_FORCE_NO_NAP = "$GPU_BASE_PATH/force_no_nap"
         private const val GPU_BUS_SPLIT = "$GPU_BASE_PATH/bus_split"
-        private const val GPU_MAX_PWRLEVEL = "$GPU_BASE_PATH/max_pwrlevel"
-        private const val SOC_FEATURE_CODE = "/sys/devices/soc0/feature_code"
-
-        /*
-         * GPU boost: amethyst's DT gives FC_AB parts the FC_AC 1150 MHz level
-         * as level 0, and init.qcom.early_boot.sh caps them at level 1
-         * (1050 MHz, the stock FC_AB top). Boost lifts that cap.
-         */
-        const val BOOST_FREQ = "1150000000"
-        private const val BOOST_FEATURE_CODE = "AB"
-        private const val BOOST_PWRLEVEL = "0"
-        private const val CAPPED_PWRLEVEL = "1"
     }
 
     fun getGpuModel(): String {
@@ -118,33 +106,6 @@ class GpuManagerUtils {
         return runCatching { readFile(GPU_BUS_SPLIT).trim() == "1" }.getOrDefault(true)
     }
 
-    /** FC_AB part running the amethyst DT, where level 0 is the boost level. */
-    fun isBoostSupported(): Boolean {
-        return runCatching {
-            readFile(SOC_FEATURE_CODE).trim() == BOOST_FEATURE_CODE &&
-                getAvailableFrequencies()?.firstOrNull() == BOOST_FREQ
-        }.getOrDefault(false)
-    }
-
-    fun getBoostEnabled(): Boolean {
-        return runCatching { readFile(GPU_MAX_PWRLEVEL).trim() == BOOST_PWRLEVEL }.getOrDefault(false)
-    }
-
-    fun setBoostEnabled(enabled: Boolean) {
-        if (!isBoostSupported()) return
-        runCatching { writeFile(GPU_MAX_PWRLEVEL, if (enabled) BOOST_PWRLEVEL else CAPPED_PWRLEVEL) }
-    }
-
-    /** Frequencies the user can pick: without boost, the boost level is hidden. */
-    fun getSelectableFrequencies(boostEnabled: Boolean): Array<String>? {
-        val frequencies = getAvailableFrequencies() ?: return null
-        return if (!boostEnabled && isBoostSupported()) {
-            frequencies.filter { it != BOOST_FREQ }.toTypedArray()
-        } else {
-            frequencies
-        }
-    }
-
     fun setGovernor(governor: String) {
         runCatching { writeFile(GPU_GOVERNOR, governor) }
     }
@@ -178,8 +139,7 @@ class GpuManagerUtils {
 
     fun resetToDefaults() {
         setGovernor(DEFAULT_GOVERNOR)
-        setBoostEnabled(false)
-        val frequencies = getSelectableFrequencies(false)
+        val frequencies = getAvailableFrequencies()
         if (!frequencies.isNullOrEmpty()) {
             setFrequencyRange(frequencies.last(), frequencies.first())
         }

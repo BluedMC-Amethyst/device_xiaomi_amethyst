@@ -379,7 +379,6 @@ on boot
     chown system system /sys/class/kgsl/kgsl-3d0/force_rail_on
     chown system system /sys/class/kgsl/kgsl-3d0/force_no_nap
     chown system system /sys/class/kgsl/kgsl-3d0/bus_split
-    chown system system /sys/class/kgsl/kgsl-3d0/max_pwrlevel
     chmod 0664 /sys/class/kgsl/kgsl-3d0/devfreq/governor
     chmod 0664 /sys/class/kgsl/kgsl-3d0/devfreq/min_freq
     chmod 0664 /sys/class/kgsl/kgsl-3d0/devfreq/max_freq
@@ -388,7 +387,6 @@ on boot
     chmod 0664 /sys/class/kgsl/kgsl-3d0/force_rail_on
     chmod 0664 /sys/class/kgsl/kgsl-3d0/force_no_nap
     chmod 0664 /sys/class/kgsl/kgsl-3d0/bus_split
-    chmod 0664 /sys/class/kgsl/kgsl-3d0/max_pwrlevel
 
     write /dev/cpuset/audio-app/cpus 0-7
     # Add a cpuset for the camera daemon
