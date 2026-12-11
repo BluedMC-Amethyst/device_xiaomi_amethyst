@@ -413,6 +413,36 @@
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
+        },
+        {
+            "Name": "sysDevicesSystemCpuCpufreqPolicy0WaltDownRateLimitUs",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us",
+            "Values": [
+                "0",
+                "500"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "sysDevicesSystemCpuCpufreqPolicy4WaltDownRateLimitUs",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us",
+            "Values": [
+                "0",
+                "3000"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true
+        },
+        {
+            "Name": "sysDevicesSystemCpuCpufreqPolicy7WaltDownRateLimitUs",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us",
+            "Values": [
+                "0",
+                "3000"
+            ],
+            "DefaultIndex": 0,
+            "ResetOnInit": true
         }
     ],
     "Actions": [
@@ -641,6 +671,36 @@
             "PowerHint": "DEVICE_IDLE",
             "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
             "Value": "0:1017600 1:1017600 2:1017600 3:1017600 4:1190400 5:1190400 6:1190400 7:1459200",
+            "Duration": 0
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "sysDevicesSystemCpuCpufreqPolicy0WaltDownRateLimitUs",
+            "Duration": 0,
+            "Value": "500"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "sysDevicesSystemCpuCpufreqPolicy4WaltDownRateLimitUs",
+            "Duration": 0,
+            "Value": "3000"
+        },
+        {
+            "PowerHint": "GAME",
+            "Node": "sysDevicesSystemCpuCpufreqPolicy7WaltDownRateLimitUs",
+            "Duration": 0,
+            "Value": "3000"
+        },
+        {
+            "PowerHint": "LOW_POWER",
+            "Node": "sysKernelMsmPerformanceParametersCpuMaxFreq",
+            "Value": "0:1017600 1:1017600 2:1017600 3:1017600 4:1190400 5:1190400 6:1190400 7:1459200",
+            "Duration": 0
+        },
+        {
+            "PowerHint": "EXPENSIVE_RENDERING",
+            "Node": "sysDevicesSystemCpuBusDcvsDdrBoostFreq",
+            "Value": "1555000",
             "Duration": 0
         }
     ],
