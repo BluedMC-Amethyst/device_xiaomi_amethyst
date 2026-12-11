@@ -26,6 +26,45 @@
     <!-- Preferred max refresh rate at keyguard, if supported by the display. -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
 
+    <!-- Preferred max refresh rate at AOD & Ambient Display, if supported by the display. -->
+    <integer name="config_aodMaxRefreshRate">60</integer>
+
+    <!-- Low-power sensor reporting the ambient level while dozing. Xiaomi's AOD sensor reports
+         3 (very dark), 5 (dark) and 4 (bright). If the sensor is not present SystemUI keeps
+         config_screenBrightnessDozeFloat. -->
+    <string name="doze_brightness_sensor_type" translatable="false">xiaomi.sensor.aod</string>
+
+    <!-- Doze: sensor value -> brightness in the integer scale [1, 255]; -1 keeps the current
+         brightness. -->
+    <integer-array name="config_doze_brightness_sensor_to_brightness">
+        <item>-1</item> <!-- 0: unused -->
+        <item>-1</item> <!-- 1: unused -->
+        <item>-1</item> <!-- 2: unused -->
+        <item>2</item>  <!-- 3: very dark -->
+        <item>24</item> <!-- 4: bright -->
+        <item>4</item>  <!-- 5: dark -->
+    </integer-array>
+
+    <!-- Doze: sensor value -> opacity of the black scrim over AOD1 (0..255); -1 keeps it. -->
+    <integer-array name="config_doze_brightness_sensor_to_scrim_opacity">
+        <item>-1</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+    </integer-array>
+
+    <!-- Doze: sensor value -> opacity of the scrim darkening the AOD wallpaper; -1 keeps it. -->
+    <integer-array name="config_doze_brightness_sensor_to_wallpaper_scrim_opacity">
+        <item>-1</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+    </integer-array>
+
     <!-- Bottom margin size when fingerprint in display is active -->
     <dimen name="keyguard_indication_margin_bottom">15dp</dimen>
 
