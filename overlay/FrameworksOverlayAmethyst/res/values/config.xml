@@ -85,6 +85,26 @@
         <item>267</item>
     </integer-array>
 
+    <!-- Composition color space for each color mode above (android.view.Display.COLOR_MODE_xxx).
+         0 (COLOR_MODE_DEFAULT) lets SurfaceFlinger pick per content; P3 and sRGB pin the
+         composition space so those modes render the gamut they claim. -->
+    <integer-array name="config_displayCompositionColorModes">
+        <item>258</item> <!-- vivid -->
+        <item>256</item> <!-- saturated -->
+        <item>257</item> <!-- standard -->
+        <item>269</item> <!-- original -->
+        <item>268</item> <!-- p3 -->
+        <item>267</item> <!-- srgb -->
+    </integer-array>
+    <integer-array name="config_displayCompositionColorSpaces">
+        <item>0</item> <!-- COLOR_MODE_DEFAULT -->
+        <item>0</item> <!-- COLOR_MODE_DEFAULT -->
+        <item>0</item> <!-- COLOR_MODE_DEFAULT -->
+        <item>0</item> <!-- COLOR_MODE_DEFAULT -->
+        <item>9</item> <!-- COLOR_MODE_DISPLAY_P3 -->
+        <item>7</item> <!-- COLOR_MODE_SRGB -->
+    </integer-array>
+
     <!-- Is the device capable of hot swapping an UICC Card -->
     <bool name="config_hotswapCapable">true</bool>
 
