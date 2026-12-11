@@ -5,6 +5,8 @@
 #
 
 from extract_utils.fixups_blob import (
+    BlobFixupCtx,
+    File,
     blob_fixup,
     blob_fixups_user_type,
 )
@@ -16,6 +18,12 @@ from extract_utils.fixups_lib import (
 from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
+)
+from extract_utils.tools import (
+    llvm_objdump_path,
+)
+from extract_utils.utils import (
+    run_cmd,
 )
 
 namespace_imports = [
@@ -29,6 +37,69 @@ namespace_imports = [
     'vendor/qcom/opensource/display',
     'packages/apps/LunarisDolby',
 ]
+
+
+# GraphicBuffer grew from 0x100 to 0xd30 bytes when frameworks/native added a
+# DependencyMonitor member, but the camera blobs were built against the old
+# layout and still do `new (0x100)` before calling the GraphicBuffer
+# constructor, which then writes past the allocation. Raise the size passed
+# to operator new at those sites only: a site is patched when `mov w0, #0x100`
+# is followed by a call to operator new whose next call (or one of the two
+# after it) is a GraphicBuffer constructor.
+GRAPHIC_BUFFER_OLD_SIZE = b'\x00\x20\x80\x52'  # mov w0, #0x100
+GRAPHIC_BUFFER_NEW_SIZE = b'\x00\xa6\x81\x52'  # mov w0, #0xd30
+
+
+def blob_fixup_graphic_buffer_size(
+    ctx: BlobFixupCtx,
+    file: File,
+    file_path: str,
+    *args,
+    **kwargs,
+):
+    insns = []
+    for line in run_cmd(
+        [llvm_objdump_path, '-d', '--no-show-raw-insn', file_path]
+    ).splitlines():
+        parts = line.split(maxsplit=2)
+        if len(parts) >= 2 and parts[0].endswith(':'):
+            try:
+                offset = int(parts[0][:-1], 16)
+            except ValueError:
+                continue
+            insns.append((offset, parts[1], parts[2] if len(parts) > 2 else ''))
+        elif line.endswith('>:'):
+            insns.append((None, 'func', line))
+
+    sites = []
+    for i, (offset, op, operands) in enumerate(insns):
+        if op != 'mov' or not operands.startswith('w0, #0x100'):
+            continue
+        calls = []
+        for _, next_op, next_operands in insns[i + 1 : i + 80]:
+            if next_op == 'func':
+                break
+            if next_op == 'bl':
+                calls.append(next_operands)
+        if (
+            calls
+            and '<_Znwm' in calls[0]
+            and any('GraphicBufferC' in c for c in calls[1:4])
+        ):
+            sites.append(offset)
+
+    if not sites:
+        raise ValueError(f'{file_path}: no GraphicBuffer allocation found')
+
+    with open(file_path, 'rb+') as f:
+        for offset in sites:
+            f.seek(offset)
+            if f.read(4) != GRAPHIC_BUFFER_OLD_SIZE:
+                raise ValueError(
+                    f'{file_path}: unexpected instruction at {offset:#x}'
+                )
+            f.seek(offset)
+            f.write(GRAPHIC_BUFFER_NEW_SIZE)
 
 
 def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
@@ -156,7 +227,6 @@ blob_fixups: blob_fixups_user_type = {
         'odm/lib64/camera/com.qti.sensor.amethyst_sunny_ov20b40_front_gl_ii.so',
         'odm/lib64/camera/com.qti.sensor.amethyst_sunny_s5kjn1_tele.so',
         'odm/lib64/camera/com.qti.sensor.amethyst_sunny_s5kjn1_tele_ii.so',
-        'odm/lib64/camera/components/com.jigan.node.videobokeh.so',
         'odm/lib64/camera/components/com.mi.node.aiasd.so',
         'odm/lib64/camera/components/com.mi.node.rearvideo.so',
         'odm/lib64/camera/components/com.mi.node.videonight.so',
@@ -235,7 +305,6 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/libcamximageformatutils.so',
         'vendor/lib64/libcamxncsdatafactory.so',
         'vendor/lib64/libchifeature2.so',
-        'vendor/lib64/libcom.xiaomi.mawutilsold.so',
         'vendor/lib64/libcom.xiaomi.offlinefeatureintf.so',
         'vendor/lib64/libcom.xiaomi.qimagebuffer.so',
         'vendor/lib64/libcommonchiutils.so',
@@ -260,6 +329,25 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.graphics.allocator-V1-ndk.so',
             'android.hardware.graphics.allocator-V2-ndk.so',
         ),
+
+    (
+        'odm/lib64/camera/components/com.jigan.node.videobokeh.so',
+        'vendor/lib64/libcom.xiaomi.mawutilsold.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.graphics.allocator-V1-ndk.so',
+            'android.hardware.graphics.allocator-V2-ndk.so',
+        )
+        .call(blob_fixup_graphic_buffer_size, need_tmp_dir=False),
+
+    (
+        'odm/lib64/camera/components/com.mi.node.tsskinbeautifier.so',
+        'odm/lib64/camera/plugins/com.xiaomi.plugin.filter.so',
+        'vendor/lib64/libcom.xiaomi.grallocutils.so',
+        'vendor/lib64/libcom.xiaomi.mawutils.so',
+        'vendor/lib64/libgpu_tonemapper.so',
+    ): blob_fixup()
+        .call(blob_fixup_graphic_buffer_size, need_tmp_dir=False),
 
     (
         'odm/lib64/camera/plugins/com.xiaomi.plugin.gainmap.so',
@@ -288,7 +376,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed(
             'libtinyxml2.so',
             'libtinyxml2-v34.so'
-    ),
+        )
+        .call(blob_fixup_graphic_buffer_size, need_tmp_dir=False),
 
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
         .add_needed('libcodec2_shim.so')
