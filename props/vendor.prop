@@ -204,6 +204,7 @@ vendor.gralloc.enable_logs=0
 debug.hwui.skia_atrace_enabled=false
 debug.hwui.skia_tracing_enabled=false
 debug.hwui.use_hint_manager=true
+debug.sf.enable_adpf_cpu_hint=true
 debug.hwui.skia_use_perfetto_track_events=false
 debug.hwui.show_overdraw=false
 debug.stagefright.renderengine.backend=threaded

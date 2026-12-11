@@ -643,5 +643,45 @@
             "Value": "0:1017600 1:1017600 2:1017600 3:1017600 4:1190400 5:1190400 6:1190400 7:1459200",
             "Duration": 0
         }
+    ],
+    "AdpfConfig": [
+        {
+            "Name": "ADPF_DEFAULT",
+            "PID_On": true,
+            "PID_Po": 5.0,
+            "PID_Pu": 3.0,
+            "PID_I": 0.001,
+            "PID_I_Init": 200,
+            "PID_I_High": 512,
+            "PID_I_Low": -30,
+            "PID_Do": 500.0,
+            "PID_Du": 0.0,
+            "SamplingWindow_P": 1,
+            "SamplingWindow_I": 0,
+            "SamplingWindow_D": 1,
+            "UclampMin_On": true,
+            "UclampMin_Init": 162,
+            "UclampMin_High": 480,
+            "UclampMin_Low": 2,
+            "ReportingRateLimitNs": 166666660,
+            "TargetTimeFactor": 1.4,
+            "StaleTimeFactor": 10.0,
+            "HeuristicBoost_On": true,
+            "HBoostModerateJankThreshold": 2,
+            "HBoostOffMaxAvgDurRatio": 4.0,
+            "HBoostSevereJankPidPu": 0.5,
+            "HBoostSevereJankThreshold": 8,
+            "HBoostUclampMinCeilingRange": [
+                480,
+                722
+            ],
+            "HBoostUclampMinFloorRange": [
+                230,
+                410
+            ],
+            "JankCheckTimeFactor": 1.2,
+            "LowFrameRateThreshold": 25,
+            "MaxRecordsNum": 300
+        }
     ]
 }
