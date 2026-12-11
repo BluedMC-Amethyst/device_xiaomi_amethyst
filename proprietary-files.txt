@@ -1,4 +1,4 @@
-# All unpinned blobs below are extracted from amethyst OS3.0.306.0.WOPMIXM
+# All unpinned blobs below are extracted from amethyst OS3.0.307.0.WOPMIXM
 
 # ACDB
 odm/etc/acdbdata/Mise/MISE_HD_model.eai
@@ -96,7 +96,7 @@ odm/etc/audio/sku_volcano/foursemi/resourcemanager_volcano_mtp.xml
 odm/etc/audio/sku_volcano/mixer_paths_overlay_dynamic.xml
 odm/etc/audio/sku_volcano/mixer_paths_overlay_static.xml
 odm/etc/audio/sku_volcano/mixer_paths_volcano_mtp.xml
-odm/etc/audio/sku_volcano/resourcemanager_volcano_mtp.xml
+odm/etc/audio/sku_volcano/resourcemanager_volcano_mtp.xml|93ce2c91dd3f628f2eddbba3ee6800a29a0df9a4
 odm/etc/backend_conf.xml
 odm/etc/backend_conf_fs.xml
 odm/etc/usecaseKvManager.xml
@@ -162,7 +162,6 @@ vendor/lib64/libcapiv2svarnnvendor.so
 vendor/lib64/libcapiv2udk7vendor.so
 vendor/lib64/libcapiv2uvvendor.so
 vendor/lib64/libcustomva_intf.so
-vendor/lib64/libdapparamstorage.so
 vendor/lib64/libhotword_intf.so
 vendor/lib64/libkaraokepal.so
 vendor/lib64/liblx-ar_util.so
@@ -176,7 +175,6 @@ vendor/lib64/libpal_net_if.so
 vendor/lib64/libpalclient.so
 vendor/lib64/libqtigefar.so
 vendor/lib64/libresampler.so
-vendor/lib64/libspatializerparamstorage.so
 vendor/lib64/libtensorflowlite_c.so:vendor/lib64/libtensorflowlite_c_vendor.so;FIX_SONAME
 vendor/lib64/libvui_dmgr.so
 vendor/lib64/libvui_dmgr_client.so
@@ -1180,7 +1178,7 @@ vendor/lib64/camera/components/libdepthmapwrapper_itof.so
 vendor/lib64/camera/components/libdepthmapwrapper_secure.so
 
 # Camera NDK
-vendor/lib64/libcamera2ndk_vendor.so
+vendor/lib64/libcamera2ndk_vendor.so|bdac8a81693a33f115399578f25aa6f701d0f1de
 
 # Camera firmware
 odm/firmware/CAMERA_ICP.b00
@@ -1856,7 +1854,7 @@ vendor/lib64/vendor.xiaomi.hardware.fx.tunnel-V1-ndk.so
 
 # GNSS
 odm/bin/hw/android.hardware.gnss-aidl-service-qti
-odm/etc/init/android.hardware.gnss-aidl-service-qti.rc
+odm/etc/init/android.hardware.gnss-aidl-service-qti.rc|7d502a593a6c552f2fbeca49ff5db8308e0afaba
 odm/etc/izat_device.conf
 odm/etc/vintf/manifest/gnss-default.xml:odm/etc/vintf/manifest/gnss-amethyst.xml
 odm/etc/vintf/manifest/vendor.qti.gnss-service.xml
@@ -2040,7 +2038,7 @@ vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0.so
 # Media
 vendor/bin/hw/vendor.qti.media.c2@1.0-service
 vendor/bin/hw/vendor.qti.media.c2audio@1.0-service
-vendor/etc/init/init.qti.media.rc
+vendor/etc/init/init.qti.media.rc|693035f44abc30595df47168d62c4a5fd0535ce7
 vendor/etc/init/vendor.qti.media.c2@1.0-service.rc
 vendor/etc/init/vendor.qti.media.c2audio@1.0-service.rc
 vendor/etc/seccomp_policy/c2audio.vendor.base-arm.policy
@@ -2114,7 +2112,7 @@ vendor/etc/libnfc-mtp-SN100_38_4MHZ.conf
 vendor/etc/libnfc-nxp-pnscr.conf
 vendor/etc/libnfc-qrd-SN100.conf
 vendor/etc/libnfc-qrd-SN100_38_4MHZ.conf
-vendor/etc/st54l_conf.txt
+vendor/etc/st54l_conf.txt|819e9e3bd532cd48bf65381be55e1c4de0fdb79b
 vendor/etc/nfcon.pnscr
 vendor/etc/sn100u_bootup.pnscr
 vendor/etc/sn100u_ese_disableIso.pnscr
@@ -2222,7 +2220,7 @@ system_ext/lib64/libqesdk_ndk_platform.qti.so
 vendor/bin/qesdk-manager
 vendor/bin/qesdk-secmanager
 vendor/etc/init/qesdk-manager.rc
-vendor/etc/init/qesdk-secmanager.rc
+vendor/etc/init/qesdk-secmanager.rc|fb70fe54d5678915d8a8e35b3a947a7945fa05ae
 vendor/etc/seccomp_policy/qesdk.policy
 vendor/etc/seccomp_policy/qesdksec.policy
 vendor/etc/vintf/manifest/qesdk-manager.xml
@@ -2383,7 +2381,7 @@ vendor/etc/init/dataqti.rc
 vendor/etc/init/ims-dataservice-daemon.rc
 vendor/etc/init/ims_rtp_daemon.rc
 vendor/etc/init/imsdaemon.rc
-vendor/etc/init/libxiaomi_qcril.rc
+vendor/etc/init/libxiaomi_qcril.rc|415723eb48a372dd8184b178c62bcd4a5276f969
 vendor/etc/init/nicmd.rc
 vendor/etc/init/port-bridge.rc
 vendor/etc/init/qcrilNrd.rc
@@ -2634,7 +2632,7 @@ vendor/bin/sscrpcd
 vendor/etc/init/dcfd.rc
 vendor/etc/init/init.vendor.ins.rc
 vendor/etc/init/init.vendor.sensors.rc
-vendor/etc/init/vendor.qsap.location.rc
+vendor/etc/init/vendor.qsap.location.rc|7e3e3764a9cd249cf7ad38d631f4522b246cf7bd
 vendor/etc/init/vendor.qsap.sensors.rc
 vendor/etc/init/vendor.qti.hardware.sensorscalibrate-service.rc
 vendor/etc/init/vendor.sensors.qti.rc
@@ -3163,7 +3161,7 @@ system_ext/etc/init/wfdservice.rc|907def8565d8f91f531ca7dfad880af05d540b0c
 system_ext/etc/permissions/wfd-system-ext-privapp-permissions-qti.xml|6669d5ee462c981663b8ac573d84d334e4eed96c
 system_ext/lib64/libmmosal.so|652aa00e3df35ec56fdd78b02c826bd2ba18f606
 system_ext/lib64/libmmparser_lite.so|fd3736d7e6cc37224694fb50a2886d30631dbe77
-system_ext/etc/wfdconfigsink.xml|7bbf8092ff574be7ed951b1a4026471f51e4b6f5
+system_ext/etc/wfdconfigsink.xml|9fd3583a3b717730e7e18d3ea9828435790efc85
 system_ext/lib64/libmmrtpdecoder.so|51c486b525879c1239062f0fa6b591c3e0abaaa0
 system_ext/lib64/libmmrtpencoder.so|946d85b6b852ee95e17b40b00c4c85ebfa72c85c
 system_ext/lib64/libwfdavenhancements.so|e5a06c6ea07c0cd4ebb73b030b87bf5e51a553e3
