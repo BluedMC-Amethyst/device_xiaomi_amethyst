@@ -1854,7 +1854,7 @@ vendor/lib64/vendor.xiaomi.hardware.fx.tunnel-V1-ndk.so
 
 # GNSS
 odm/bin/hw/android.hardware.gnss-aidl-service-qti
-odm/etc/init/android.hardware.gnss-aidl-service-qti.rc|7d502a593a6c552f2fbeca49ff5db8308e0afaba
+odm/etc/init/android.hardware.gnss-aidl-service-qti.rc|f93a17afa718e3682a2e41f8e08e06b50c2a8ea8|7d502a593a6c552f2fbeca49ff5db8308e0afaba
 odm/etc/izat_device.conf
 odm/etc/vintf/manifest/gnss-default.xml:odm/etc/vintf/manifest/gnss-amethyst.xml
 odm/etc/vintf/manifest/vendor.qti.gnss-service.xml
@@ -2038,7 +2038,7 @@ vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0.so
 # Media
 vendor/bin/hw/vendor.qti.media.c2@1.0-service
 vendor/bin/hw/vendor.qti.media.c2audio@1.0-service
-vendor/etc/init/init.qti.media.rc|693035f44abc30595df47168d62c4a5fd0535ce7
+vendor/etc/init/init.qti.media.rc|fee08dfb120803ed85e8f7a130762a90cc133bb2|693035f44abc30595df47168d62c4a5fd0535ce7
 vendor/etc/init/vendor.qti.media.c2@1.0-service.rc
 vendor/etc/init/vendor.qti.media.c2audio@1.0-service.rc
 vendor/etc/seccomp_policy/c2audio.vendor.base-arm.policy
@@ -2220,7 +2220,7 @@ system_ext/lib64/libqesdk_ndk_platform.qti.so
 vendor/bin/qesdk-manager
 vendor/bin/qesdk-secmanager
 vendor/etc/init/qesdk-manager.rc
-vendor/etc/init/qesdk-secmanager.rc|fb70fe54d5678915d8a8e35b3a947a7945fa05ae
+vendor/etc/init/qesdk-secmanager.rc|a09609d0f24b82682add17cd911736d8dc79a10c|fb70fe54d5678915d8a8e35b3a947a7945fa05ae
 vendor/etc/seccomp_policy/qesdk.policy
 vendor/etc/seccomp_policy/qesdksec.policy
 vendor/etc/vintf/manifest/qesdk-manager.xml
@@ -2381,7 +2381,7 @@ vendor/etc/init/dataqti.rc
 vendor/etc/init/ims-dataservice-daemon.rc
 vendor/etc/init/ims_rtp_daemon.rc
 vendor/etc/init/imsdaemon.rc
-vendor/etc/init/libxiaomi_qcril.rc|415723eb48a372dd8184b178c62bcd4a5276f969
+vendor/etc/init/libxiaomi_qcril.rc|2071795c049f64490082d1b77083c6c7a187bba3|415723eb48a372dd8184b178c62bcd4a5276f969
 vendor/etc/init/nicmd.rc
 vendor/etc/init/port-bridge.rc
 vendor/etc/init/qcrilNrd.rc
@@ -2632,7 +2632,7 @@ vendor/bin/sscrpcd
 vendor/etc/init/dcfd.rc
 vendor/etc/init/init.vendor.ins.rc
 vendor/etc/init/init.vendor.sensors.rc
-vendor/etc/init/vendor.qsap.location.rc|7e3e3764a9cd249cf7ad38d631f4522b246cf7bd
+vendor/etc/init/vendor.qsap.location.rc|3b95c6ee5b19974fa90fccfa8dfd498828356a8f|7e3e3764a9cd249cf7ad38d631f4522b246cf7bd
 vendor/etc/init/vendor.qsap.sensors.rc
 vendor/etc/init/vendor.qti.hardware.sensorscalibrate-service.rc
 vendor/etc/init/vendor.sensors.qti.rc
