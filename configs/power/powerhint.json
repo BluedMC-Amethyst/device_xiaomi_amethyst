@@ -206,8 +206,8 @@
             "Name": "sysDevicesSystemCpuCpu4CpufreqWaltPl",
             "Path": "/sys/devices/system/cpu/cpu4/cpufreq/walt/pl",
             "Values": [
-                "1",
-                "0"
+                "0",
+                "1"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
@@ -216,8 +216,8 @@
             "Name": "sysDevicesSystemCpuCpu0CpufreqWaltPl",
             "Path": "/sys/devices/system/cpu/cpu0/cpufreq/walt/pl",
             "Values": [
-                "1",
-                "0"
+                "0",
+                "1"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
@@ -379,8 +379,7 @@
             "Name": "devCpusetTopAppCpus",
             "Path": "/dev/cpuset/top-app/cpus",
             "Values": [
-                "0-7",
-                "248"
+                "0-7"
             ],
             "DefaultIndex": 0,
             "ResetOnInit": true
