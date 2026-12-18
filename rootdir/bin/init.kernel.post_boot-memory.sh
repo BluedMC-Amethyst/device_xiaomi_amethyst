@@ -47,12 +47,12 @@ function configure_zram_parameters()
 		let zRamSizeMB=6144
 	fi
 
-	# Prefer zstd or lz4 compression for zram
+	# Prefer lz4 compression for zram (less CPU per swap than zstd)
 	if [ -f /sys/block/zram0/comp_algorithm ]; then
-		if grep -q "zstd" /sys/block/zram0/comp_algorithm; then
-			echo zstd > /sys/block/zram0/comp_algorithm
-		elif grep -q "lz4" /sys/block/zram0/comp_algorithm; then
+		if grep -q "lz4" /sys/block/zram0/comp_algorithm; then
 			echo lz4 > /sys/block/zram0/comp_algorithm
+		elif grep -q "zstd" /sys/block/zram0/comp_algorithm; then
+			echo zstd > /sys/block/zram0/comp_algorithm
 		fi
 	fi
 
@@ -143,14 +143,7 @@ function configure_memory_parameters() {
 	configure_zram_parameters
 	configure_read_ahead_kb_values
 
-	# MIUI ADD: Performance_MemoryEnhance
-	DeviceName=`getprop ro.product.device`
-	if [ "$DeviceName" == "amethyst" ] || [ "$DeviceName" == "flourite" ]; then
-		echo 160 > /proc/sys/vm/swappiness
-	else
-		echo 100 > /proc/sys/vm/swappiness
-	fi
-	# END Performance_MemoryEnhance
+	# Swappiness is set once, in init.qcom.rc (on boot).
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
