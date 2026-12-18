@@ -112,7 +112,7 @@ PREBUILT_PATH := $(AMETHYST_KERNEL_PREBUILT_DIR)
 
 # Say which kernel this build ships, so a silent fallback to the stock
 # prebuilt (kernel repo or clang not synced) shows up in the build log.
-$(info amethyst: kernel=$(AMETHYST_KERNEL) dt=$(AMETHYST_DT))
+$(warning amethyst: kernel=$(AMETHYST_KERNEL) dt=$(AMETHYST_DT))
 ifeq ($(AMETHYST_KERNEL),prebuilt)
   ifeq ($(TARGET_BUILD_KERNEL_FROM_SOURCE)$(origin AMETHYST_KERNEL),file)
     $(warning amethyst: building with the stock prebuilt kernel from $(AMETHYST_KERNEL_PREBUILT_DIR), not $(AMETHYST_KERNEL_SOURCE_DIR). Sync the kernel and clang-$(AMETHYST_KERNEL_CLANG_VERSION), or set AMETHYST_KERNEL=prebuilt to silence this)
