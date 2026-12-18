@@ -49,6 +49,7 @@ typedef struct {
   _IOW(TOUCH_MAGIC, IOCTL_IDX_COMMON_DATA, touch_base)
 
 #define DISP_FEATURE_PATH "/dev/mi_display/disp_feature"
+#define DISP_POWER_ON 1
 
 #define COMMAND_NIT 10
 #define PARAM_NIT_FOD 1
@@ -279,9 +280,7 @@ private:
   }
 
   void handlePowerEvent(disp_event_resp *resp) {
-    // The payload is the panel's SDE DPMS mode: MI_DISP_POWER_ON (0) is the
-    // screen fully on, MI_DISP_POWER_LP1/LP2 (1/2) are AOD/doze.
-    bool screenOn = (resp->data[0] == MI_DISP_POWER_ON);
+    bool screenOn = (resp->data[0] == DISP_POWER_ON);
     bool wasScreenOn = mScreenOn.exchange(screenOn);
 
     if (screenOn) {
