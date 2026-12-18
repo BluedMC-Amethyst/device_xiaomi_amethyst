@@ -20,6 +20,8 @@ dalvik.vm.image-dex2oat-threads=8
 dalvik.vm.boot-dex2oat-threads=8
 dalvik.vm.dex2oat-threads=6
 dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5
+dalvik.vm.background-dex2oat-cpu-set=0,1,2,3
+dalvik.vm.background-dex2oat-threads=4
 dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5,6,7
 dalvik.vm.dex2oat-resolve-startup-strings=true
 
@@ -29,7 +31,6 @@ ro.hwui.render_ahead=1
 # Media
 media.stagefright.thumbnail.prefer_hw_codecs=true
 ro.media.recorder-max-base-layer-fps=60
-ro.media.xml_variant.profiles=_volcano_amethyst_v0
 
 # QTI
 ro.vendor.qti.va_aosp.support=1
@@ -39,6 +40,5 @@ persist.vendor.data.mode=concurrent
 persist.vendor.radio.atfwd.start=true
 ril.subscription.types=NV,RUIM
 ro.radio.device_type=1
-ro.telephony.default_network=33,33
 ro.vendor.use_data_netmgrd=true
 telephony.lteOnCdmaDevice=1
