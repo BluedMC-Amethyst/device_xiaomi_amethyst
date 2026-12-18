@@ -143,7 +143,13 @@ function configure_memory_parameters() {
 	configure_zram_parameters
 	configure_read_ahead_kb_values
 
-	# Swappiness is set once, in init.qcom.rc (on boot).
+	# MIUI ADD: Performance_MemoryEnhance
+	DeviceName=`getprop ro.product.device`
+	if [ "$DeviceName" == "amethyst" ] || [ "$DeviceName" == "flourite" ]; then
+		echo 160 > /proc/sys/vm/swappiness
+	else
+		echo 100 > /proc/sys/vm/swappiness
+	fi
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
