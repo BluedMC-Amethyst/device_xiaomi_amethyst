@@ -513,6 +513,23 @@ blob_fixups: blob_fixups_user_type = {
             'libtinyxml2-v34.so'
     ),
 
+    # Init scripts that used to be hand-edited in the vendor repo. Keep the
+    # edits here so a fresh extract reproduces them.
+    'odm/etc/init/android.hardware.gnss-aidl-service-qti.rc': blob_fixup()
+        .regex_replace(r'(?m)^(service gnss_service )/vendor/odm/bin/hw/', r'\1/odm/bin/hw/'),
+
+    'vendor/etc/init/init.qti.media.rc': blob_fixup()
+        .regex_replace(r'\non late-fs\n    start qti-media\n', r'\n#on late-fs\n#    start qti-media\n'),
+
+    'vendor/etc/init/libxiaomi_qcril.rc': blob_fixup()
+        .regex_replace(r'(service xiaomi_modem(?:_cust)?_sh [^\n]*\n(?:    [^\n]*\n)*?    group [^\n]*\n)', r'\1    disabled\n'),
+
+    'vendor/etc/init/qesdk-secmanager.rc': blob_fixup()
+        .regex_replace(r'(    socket qesdsec seqpacket 666 root system)\n?$', r'\1\n    disabled\n'),
+
+    'vendor/etc/init/vendor.qsap.location.rc': blob_fixup()
+        .regex_replace(r'(service vendor\.qsap\.location [^\n]*\n(?:    [^\n]*\n)*)', r'\1    disabled\n'),
+
 }  # fmt: skip
 
 
