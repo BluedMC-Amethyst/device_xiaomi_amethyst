@@ -114,6 +114,17 @@ BOARD_BOOTCONFIG := \
 include $(DEVICE_PATH)/configs/kernel/amethyst-kernel.mk
 PREBUILT_PATH := $(AMETHYST_KERNEL_PREBUILT_DIR)
 
+# Say which kernel this build ships, so a silent fallback to the stock
+# prebuilt (kernel repo or clang not synced) shows up in the build log.
+$(info amethyst: kernel=$(AMETHYST_KERNEL) dt=$(AMETHYST_DT))
+ifeq ($(AMETHYST_KERNEL),prebuilt)
+  ifeq ($(TARGET_BUILD_KERNEL_FROM_SOURCE)$(origin AMETHYST_KERNEL),file)
+    $(warning amethyst: building with the stock prebuilt kernel from $(AMETHYST_KERNEL_PREBUILT_DIR), not $(AMETHYST_KERNEL_SOURCE_DIR). Sync the kernel and clang-$(AMETHYST_KERNEL_CLANG_VERSION), or set AMETHYST_KERNEL=prebuilt to silence this)
+  endif
+else ifneq ($(AMETHYST_KERNEL_EXT_MODULES_MISSING),)
+  $(warning amethyst: kernel module projects not synced, their modules are skipped: $(AMETHYST_KERNEL_EXT_MODULES_MISSING))
+endif
+
 # DTB and DTBO, picked in amethyst-kernel.mk (AMETHYST_DT).
 ifeq ($(AMETHYST_DT),source)
 # Built by sm7635-devicetrees' amethyst-dt.mk through kernel.mk's custom hooks.
