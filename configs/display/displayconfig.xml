@@ -47,6 +47,6 @@
   <screenBrightnessRampSlowIncrease>0.04</screenBrightnessRampSlowIncrease>
   <screenBrightnessRampIncreaseMaxMillis>3000</screenBrightnessRampIncreaseMaxMillis>
   <screenBrightnessRampDecreaseMaxMillis>3000</screenBrightnessRampDecreaseMaxMillis>
-  <ambientLightHorizonLong>3000</ambientLightHorizonLong>
-  <ambientLightHorizonShort>1000</ambientLightHorizonShort>
+  <ambientLightHorizonLong>6000</ambientLightHorizonLong>
+  <ambientLightHorizonShort>2000</ambientLightHorizonShort>
 </displayConfiguration>
