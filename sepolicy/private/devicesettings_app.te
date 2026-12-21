@@ -2,6 +2,9 @@ app_domain(devicesettings_app)
 
 binder_use(devicesettings_app)
 
+# AirPods control: use the L2CAP socket fd the Bluetooth app hands over
+bluetooth_domain(devicesettings_app)
+
 allow devicesettings_app {
   activity_service
   activity_task_service

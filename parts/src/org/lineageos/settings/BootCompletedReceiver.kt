@@ -12,6 +12,7 @@ import org.lineageos.settings.charge.BypassChargeService
 import org.lineageos.settings.charge.ChargeUtils
 import org.lineageos.settings.chargelimit.ChargeLimitService
 import org.lineageos.settings.chargelimit.ChargeLimitUtils
+import org.lineageos.settings.airpods.AirPodsController
 import org.lineageos.settings.hypercharge.HyperChargeService
 import org.lineageos.settings.kprofiles.KprofilesSettingsFragment
 import org.lineageos.settings.refreshrate.RefreshUtils
@@ -32,6 +33,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         }
     }
     private fun initialize(context: Context) {
+        AirPodsController.init(context)
         PreferenceManager.setDefaultValues(context, R.xml.hypercharge_settings, false)
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (prefs.getBoolean(ChargeLimitUtils.PREF_ENABLED, false)) context.startService(Intent(context, ChargeLimitService::class.java))

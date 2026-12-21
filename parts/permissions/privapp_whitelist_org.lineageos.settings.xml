@@ -16,6 +16,7 @@
 -->
 <permissions>
     <privapp-permissions package="org.lineageos.settings">
+        <permission name="android.permission.BLUETOOTH_PRIVILEGED"/>
         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
     </privapp-permissions>
 </permissions>

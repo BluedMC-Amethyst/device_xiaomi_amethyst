@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import org.lineageos.settings.R
+import org.lineageos.settings.airpods.AirPodsActivity
 import org.lineageos.settings.corecontrol.CoreControlActivity
 import org.lineageos.settings.charge.ChargeActivity
 import org.lineageos.settings.chargelimit.ChargeLimitActivity
@@ -89,6 +90,7 @@ fun AmethystDashboard(onBackPressed: () -> Unit) {
 
     val utilityFeatures = listOf(
         AmethystFeature("Display Labs", "Screen color mode & saturation", R.drawable.ic_saturation_tile, SaturationActivity::class.java),
+        AmethystFeature("AirPods", "Noise control, battery & ear detection", R.drawable.ic_airpods, AirPodsActivity::class.java),
         AmethystFeature("Clear Speaker", "High-frequency speaker cleaning", R.drawable.ic_clear_speaker, ClearSpeakerActivity::class.java),
         AmethystFeature("Smooth Display", "Per-app display refresh rates", R.drawable.ic_refresh_default, RefreshSettingsActivity::class.java),
         AmethystFeature("Bypass Charge", "Direct power delivery without battery heat", R.drawable.ic_charge, ChargeActivity::class.java),

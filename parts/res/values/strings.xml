@@ -206,4 +206,29 @@
     <string name="kprofiles_modes_balanced_description">Balanced Mode:\nTips the balance between battery and performance modes</string>
     <string name="kprofiles_modes_performance_description">Performance Mode:\nMaximize all boosts, increases gpu scaling frequency to its max</string>
 
+
+    <!-- AirPods -->
+    <string name="airpods_title">AirPods</string>
+    <string name="airpods_summary">Noise control, battery and ear detection</string>
+    <string name="airpods_not_connected">Not connected</string>
+    <string name="airpods_not_connected_summary">Connect your AirPods to change their listening mode and settings. Battery levels also show on the Bluetooth device page in Settings.</string>
+    <string name="airpods_left">Left</string>
+    <string name="airpods_right">Right</string>
+    <string name="airpods_case">Case</string>
+    <string name="airpods_listening_mode">Listening mode</string>
+    <string name="airpods_mode_off">Off</string>
+    <string name="airpods_mode_transparency">Transparency</string>
+    <string name="airpods_mode_adaptive">Adaptive</string>
+    <string name="airpods_mode_noise_cancellation">Noise Cancellation</string>
+    <string name="airpods_ear_detection">Automatic ear detection</string>
+    <string name="airpods_ear_detection_summary">Pause media when you take an AirPod out and resume it when you put it back</string>
+    <string name="airpods_conversation_awareness">Conversation awareness</string>
+    <string name="airpods_conversation_awareness_summary">Lower media volume and reduce noise when you start speaking</string>
+    <string name="airpods_personalized_volume">Personalized volume</string>
+    <string name="airpods_personalized_volume_summary">Adjust media volume to your environment</string>
+    <string name="airpods_one_bud_anc">Noise cancellation with one AirPod</string>
+    <string name="airpods_one_bud_anc_summary">Allow noise cancellation when only one AirPod is in your ear</string>
+    <string name="airpods_allow_off">Off listening mode</string>
+    <string name="airpods_allow_off_summary">Include Off in the listening modes</string>
+    <string name="airpods_credit">Uses the AirPods protocol work of the LibrePods project (GPLv3).</string>
 </resources>
