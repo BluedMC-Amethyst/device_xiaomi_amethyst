@@ -7,10 +7,10 @@ import android.service.quicksettings.TileService
 import androidx.preference.PreferenceManager
 import org.lineageos.settings.R
 import org.lineageos.settings.utils.FileUtils
-import org.lineageos.settings.kprofiles.KprofilesSettingsFragment.Companion.INTENT_ACTION
-import org.lineageos.settings.kprofiles.KprofilesSettingsFragment.Companion.IS_SUPPORTED
-import org.lineageos.settings.kprofiles.KprofilesSettingsFragment.Companion.KPROFILES_MODES_KEY
-import org.lineageos.settings.kprofiles.KprofilesSettingsFragment.Companion.KPROFILES_MODES_NODE
+import org.lineageos.settings.kprofiles.KProfiles.INTENT_ACTION
+import org.lineageos.settings.kprofiles.KProfiles.IS_SUPPORTED
+import org.lineageos.settings.kprofiles.KProfiles.KPROFILES_MODES_KEY
+import org.lineageos.settings.kprofiles.KProfiles.KPROFILES_MODES_NODE
 
 class KProfilesModesTileService : TileService() {
     private var registered = false

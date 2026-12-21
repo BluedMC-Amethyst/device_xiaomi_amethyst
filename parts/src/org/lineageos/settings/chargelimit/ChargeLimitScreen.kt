@@ -10,24 +10,12 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import org.lineageos.settings.R
+import org.lineageos.settings.ui.AboutCard
+import org.lineageos.settings.ui.AmethystScaffold
+import org.lineageos.settings.ui.Entrance
+import org.lineageos.settings.ui.HeroCard
+import org.lineageos.settings.ui.SectionCard
+import org.lineageos.settings.ui.SwitchCard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChargeLimitScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -71,120 +64,82 @@ fun ChargeLimitScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.charge_limit_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
-            )
+    AmethystScaffold(
+        title = stringResource(R.string.charge_limit_title),
+        onBack = onBack
+    ) {
+        item {
+            Entrance(0) {
+                HeroCard(
+                    icon = Icons.Default.BatteryChargingFull,
+                    title = when {
+                        !supported -> stringResource(R.string.charge_limit_unavailable)
+                        enabled -> "Stops at ${limit.toInt()}%"
+                        else -> "Charging to 100%"
+                    },
+                    subtitle = stringResource(R.string.charge_limit_switch_summary),
+                    stats = listOf(
+                        "Status" to if (enabled) "On" else "Off",
+                        "Limit" to "${limit.toInt()}%",
+                    )
+                )
+            }
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh
-            ) {
-                Row(
-                    modifier = Modifier.padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
+        item {
+            Entrance(1) {
+                SwitchCard(
+                    title = stringResource(R.string.charge_limit_switch_title),
+                    subtitle = if (supported) stringResource(R.string.charge_limit_switch_summary)
+                    else stringResource(R.string.charge_limit_unavailable),
+                    checked = enabled,
+                    enabled = supported,
+                    onCheckedChange = {
+                        enabled = it
+                        prefs.edit().putBoolean(ChargeLimitUtils.PREF_ENABLED, it).apply()
+                        refreshService()
+                    }
+                )
+            }
+        }
+        item {
+            Entrance(2) {
+                SectionCard(
+                    icon = Icons.Default.Tune,
+                    title = stringResource(R.string.charge_limit_level),
+                    subtitle = stringResource(R.string.charge_limit_range)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.charge_limit_switch_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            if (supported) {
-                                stringResource(R.string.charge_limit_switch_summary)
-                            } else {
-                                stringResource(R.string.charge_limit_unavailable)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = enabled,
-                        enabled = supported,
-                        onCheckedChange = {
-                            enabled = it
-                            prefs.edit()
-                                .putBoolean(ChargeLimitUtils.PREF_ENABLED, it)
-                                .apply()
-                            refreshService()
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${limit.toInt()}%",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
-                    )
-                }
-            }
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.charge_limit_level),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "${limit.toInt()}%",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                        Slider(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = limit,
+                            onValueChange = { limit = it },
+                            onValueChangeFinished = {
+                                prefs.edit().putInt(ChargeLimitUtils.PREF_LIMIT, limit.toInt()).apply()
+                                if (enabled) refreshService()
+                            },
+                            enabled = supported,
+                            valueRange = 70f..100f,
+                            steps = 29
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Slider(
-                        value = limit,
-                        onValueChange = { limit = it },
-                        onValueChangeFinished = {
-                            prefs.edit()
-                                .putInt(ChargeLimitUtils.PREF_LIMIT, limit.toInt())
-                                .apply()
-                            if (enabled) refreshService()
-                        },
-                        enabled = supported,
-                        valueRange = 70f..100f,
-                        steps = 29
-                    )
-                    Text(
-                        stringResource(R.string.charge_limit_range),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
-
-            Text(
-                stringResource(R.string.charge_limit_description),
-                modifier = Modifier.padding(horizontal = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        }
+        item {
+            Entrance(3) {
+                AboutCard(
+                    title = stringResource(R.string.charge_limit_title),
+                    text = stringResource(R.string.charge_limit_description)
+                )
+            }
         }
     }
 }

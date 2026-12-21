@@ -14,7 +14,7 @@ import org.lineageos.settings.chargelimit.ChargeLimitService
 import org.lineageos.settings.chargelimit.ChargeLimitUtils
 import org.lineageos.settings.airpods.AirPodsController
 import org.lineageos.settings.hypercharge.HyperChargeService
-import org.lineageos.settings.kprofiles.KprofilesSettingsFragment
+import org.lineageos.settings.kprofiles.KProfiles
 import org.lineageos.settings.refreshrate.RefreshUtils
 import org.lineageos.settings.thermal.ThermalUtils
 import org.lineageos.settings.utils.FileUtils
@@ -41,8 +41,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val enabled = runCatching { prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, true) }.getOrDefault(true)
         val limit = runCatching { prefs.getString(Constants.KEY_HYPERCHARGE_LIMIT, Constants.CHARGE_LIMIT_120W) }.getOrNull()
         if (enabled && limit != Constants.CHARGE_LIMIT_120W) context.startService(Intent(context, HyperChargeService::class.java))
-        if (FileUtils.fileExists(KprofilesSettingsFragment.KPROFILES_AUTO_NODE)) FileUtils.writeLine(KprofilesSettingsFragment.KPROFILES_AUTO_NODE, if (prefs.getBoolean(KprofilesSettingsFragment.KPROFILES_AUTO_KEY, false)) KprofilesSettingsFragment.ON else KprofilesSettingsFragment.OFF)
-        if (KprofilesSettingsFragment.IS_SUPPORTED) FileUtils.writeLine(KprofilesSettingsFragment.KPROFILES_MODES_NODE, prefs.getString(KprofilesSettingsFragment.KPROFILES_MODES_KEY, FileUtils.readOneLine(KprofilesSettingsFragment.KPROFILES_MODES_NODE)) ?: "0")
+        if (FileUtils.fileExists(KProfiles.KPROFILES_AUTO_NODE)) FileUtils.writeLine(KProfiles.KPROFILES_AUTO_NODE, if (prefs.getBoolean(KProfiles.KPROFILES_AUTO_KEY, false)) KProfiles.ON else KProfiles.OFF)
+        if (KProfiles.IS_SUPPORTED) FileUtils.writeLine(KProfiles.KPROFILES_MODES_NODE, prefs.getString(KProfiles.KPROFILES_MODES_KEY, FileUtils.readOneLine(KProfiles.KPROFILES_MODES_NODE)) ?: "0")
     }
     companion object { private var initialized = false }
 }

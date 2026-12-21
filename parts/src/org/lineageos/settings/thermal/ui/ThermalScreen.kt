@@ -1,47 +1,43 @@
 /*
  * SPDX-FileCopyrightText: 2025 Paranoid Android
+ *                         2026 BluedMC-Amethyst
  * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.thermal.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.lineageos.settings.R
+import org.lineageos.settings.thermal.ThermalUtils.ThermalState
 import org.lineageos.settings.thermal.ThermalViewModel
+import org.lineageos.settings.ui.AmethystScaffold
+import org.lineageos.settings.ui.AppOptionCard
+import org.lineageos.settings.ui.Entrance
+import org.lineageos.settings.ui.HeroCard
+import org.lineageos.settings.ui.SearchField
+import org.lineageos.settings.ui.SwitchCard
 
-/**
- * Main thermal settings screen (Compose).
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThermalScreen(
     viewModel: ThermalViewModel,
@@ -49,163 +45,84 @@ fun ThermalScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showResetDialog by remember { mutableStateOf(false) }
-    
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.thermal_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Navigate back"
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = { showResetDialog = true },
-                        enabled = uiState.isEnabled && uiState.apps.isNotEmpty()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.thermal_reset)
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior
-            )
+
+    // Default first, so the list highlights apps with a custom profile.
+    val options = listOf(ThermalState.DEFAULT).plus(ThermalState.values().filter { it != ThermalState.DEFAULT })
+        .map { it to stringResource(it.label) }
+    val customized = uiState.apps.count { it.currentState != ThermalState.DEFAULT }
+    val filtered = remember(uiState.apps, uiState.searchQuery) {
+        if (uiState.searchQuery.isBlank()) uiState.apps
+        else uiState.apps.filter {
+            it.label.contains(uiState.searchQuery, ignoreCase = true) ||
+                it.packageName.contains(uiState.searchQuery, ignoreCase = true)
         }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // Master Switch Card
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+    }
+
+    AmethystScaffold(
+        title = stringResource(R.string.thermal_title),
+        onBack = onBackPressed,
+        actions = {
+            IconButton(
+                onClick = { showResetDialog = true },
+                enabled = uiState.isEnabled && uiState.apps.isNotEmpty()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.thermal_enable),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = stringResource(R.string.thermal_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = uiState.isEnabled,
-                        onCheckedChange = { viewModel.toggleThermalEnabled(it) },
-                        thumbContent = {
-                            Icon(
-                                imageVector = if (uiState.isEnabled) Icons.Filled.Check else Icons.Filled.Close,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.thermal_reset))
+            }
+        }
+    ) {
+        item {
+            Entrance(0) {
+                HeroCard(
+                    icon = Icons.Default.AcUnit,
+                    title = if (uiState.isEnabled) "Per-app profiles active" else "Using the default profile",
+                    subtitle = stringResource(R.string.thermal_summary),
+                    stats = listOf(
+                        "Status" to if (uiState.isEnabled) "On" else "Off",
+                        "Customized apps" to customized.toString(),
+                    )
+                )
+            }
+        }
+        item {
+            Entrance(1) {
+                SwitchCard(
+                    title = stringResource(R.string.thermal_enable),
+                    subtitle = stringResource(R.string.thermal_summary),
+                    checked = uiState.isEnabled,
+                    onCheckedChange = { viewModel.toggleThermalEnabled(it) }
+                )
+            }
+        }
+        if (uiState.isEnabled) {
+            item {
+                Entrance(2) {
+                    SearchField(
+                        query = uiState.searchQuery,
+                        onQueryChange = { viewModel.updateSearchQuery(it) }
                     )
                 }
             }
-            
-            // Apps List
-            AnimatedVisibility(
-                visible = uiState.isEnabled,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    // Apps category header
-                    if (uiState.apps.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.thermal_apps_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
-                        )
-                        
-                        M3ExpressiveSearchBox(
-                            query = uiState.searchQuery,
-                            onQueryChange = { viewModel.updateSearchQuery(it) },
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
+            when {
+                uiState.isLoading -> item {
+                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
-                    
-                    when {
-                        uiState.isLoading -> {
-                            LoadingState()
-                        }
-                        uiState.error != null -> {
-                            ErrorState(error = uiState.error!!)
-                        }
-                        uiState.apps.isEmpty() -> {
-                            EmptyState()
-                        }
-                        else -> {
-                            val filteredApps = remember(uiState.apps, uiState.searchQuery) {
-                                if (uiState.searchQuery.isBlank()) {
-                                    uiState.apps
-                                } else {
-                                    uiState.apps.filter {
-                                        it.label.contains(uiState.searchQuery, ignoreCase = true) ||
-                                        it.packageName.contains(uiState.searchQuery, ignoreCase = true)
-                                    }
-                                }
-                            }
-                            
-                            if (filteredApps.isEmpty() && uiState.searchQuery.isNotBlank()) {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "No apps found for \"${uiState.searchQuery}\"",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            } else {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(vertical = 8.dp)
-                                ) {
-                                    items(
-                                        items = filteredApps,
-                                        key = { it.packageName }
-                                    ) { app ->
-                                        AppThermalItem(
-                                            app = app,
-                                            onStateChanged = { newState ->
-                                                viewModel.updateAppThermalState(app.packageName, newState)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                }
+                uiState.error != null -> item { Message("Error: ${uiState.error}") }
+                filtered.isEmpty() -> item { Message("No apps found") }
+                else -> items(filtered, key = { it.packageName }) { app ->
+                    AppOptionCard(
+                        icon = app.icon,
+                        label = app.label,
+                        options = options,
+                        selected = app.currentState,
+                        onSelected = { viewModel.updateAppThermalState(app.packageName, it) }
+                    )
                 }
             }
         }
     }
-    
-    // Reset confirmation dialog
+
     if (showResetDialog) {
         ResetConfirmationDialog(
             onConfirm = {
@@ -218,146 +135,11 @@ fun ThermalScreen(
 }
 
 @Composable
-private fun LoadingState() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.thermal_loading),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun ErrorState(error: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Error: $error",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(16.dp)
-        )
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp)
-        ) {
-            Text(
-                text = "No apps found",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Install some apps to manage thermal profiles",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-fun M3ExpressiveSearchBox(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var isFocused by remember { mutableStateOf(false) }
-
-    val elevation by animateDpAsState(
-        targetValue = if (isFocused) 6.dp else 0.dp,
-        animationSpec = tween<androidx.compose.ui.unit.Dp>(durationMillis = 300, easing = FastOutSlowInEasing),
-        label = "search_elevation"
+private fun Message(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(16.dp)
     )
-
-    val containerColor by animateColorAsState(
-        targetValue = if (isFocused)
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        else
-            MaterialTheme.colorScheme.surfaceContainer,
-        animationSpec = tween<Color>(durationMillis = 300, easing = FastOutSlowInEasing),
-        label = "search_color"
-    )
-
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(horizontal = 16.dp),
-        shape = CircleShape,
-        color = containerColor,
-        tonalElevation = elevation,
-        shadowElevation = elevation
-    ) {
-        TextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxSize()
-                .onFocusChanged { isFocused = it.isFocused },
-            placeholder = {
-                Text(
-                    text = "Search...",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            trailingIcon = {
-                AnimatedVisibility(
-                    visible = query.isNotEmpty(),
-                    enter = fadeIn(animationSpec = tween(200)),
-                    exit = fadeOut(animationSpec = tween(200))
-                ) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear search",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            ),
-            singleLine = true,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent
-            ),
-            shape = CircleShape
-        )
-    }
 }

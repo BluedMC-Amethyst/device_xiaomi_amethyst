@@ -185,6 +185,7 @@
         <!-- Core Control -->
         <activity
             android:name=".corecontrol.CoreControlActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:label="@string/core_control_title"
             android:exported="false" />
 
@@ -211,6 +212,7 @@
         <!-- Refresh Rate Settings -->
         <activity
             android:name=".refreshrate.RefreshSettingsActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:label="@string/refresh_title"
             android:exported="false" />
 
@@ -221,6 +223,7 @@
         <!-- KProfiles activity -->
         <activity
             android:name=".kprofiles.KprofilesSettingsActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="true"
             android:label="@string/kprofiles_title" />
             
@@ -241,6 +244,7 @@
         <!-- Display Saturation activity -->
         <activity
             android:name=".saturation.SaturationActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:label="@string/saturation_title"
             android:exported="false" />
 

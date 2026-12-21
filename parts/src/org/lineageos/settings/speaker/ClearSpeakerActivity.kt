@@ -16,7 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.lineageos.settings.speaker.ui.ClearSpeakerScreen
-import org.lineageos.settings.speaker.ui.theme.ClearSpeakerTheme
+import org.lineageos.settings.ui.AmethystTheme
 
 class ClearSpeakerActivity : ComponentActivity() {
 
@@ -26,7 +26,7 @@ class ClearSpeakerActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            ClearSpeakerTheme {
+            AmethystTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
