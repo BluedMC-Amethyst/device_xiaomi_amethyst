@@ -151,15 +151,11 @@
             android:name=".chargelimit.ChargeLimitService"
             android:exported="false" />
 
-        <!-- HyperCharge Settings, Service and Tile -->
+        <!-- HyperCharge Settings and Tile -->
         <activity
             android:name=".hypercharge.HyperChargeSettingsActivity"
             android:label="@string/hypercharge_title"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            android:exported="false" />
-
-        <service
-            android:name=".hypercharge.HyperChargeService"
             android:exported="false" />
 
         <service

@@ -15,16 +15,14 @@ class HyperChargeTileService : TileService() {
     override fun onClick() { super.onClick(); toggle(); updateTile() }
 
     private fun toggle() {
-        val enabled = !prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, false)
-        prefs.edit().putBoolean(Constants.KEY_HYPERCHARGE_STATUS, enabled).apply()
-        val limit = prefs.getString(Constants.KEY_HYPERCHARGE_LIMIT, Constants.CHARGE_LIMIT_120W)
-        val intent = android.content.Intent(this, HyperChargeService::class.java)
-        if (!enabled || limit == Constants.CHARGE_LIMIT_120W) stopService(intent) else startService(intent)
+        val enabled = !prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, true)
+        prefs.edit().putBoolean(Constants.KEY_HYPERCHARGE_STATUS, enabled).commit()
+        HyperChargeUtils.apply(this)
     }
 
     private fun updateTile() {
         getQsTile()?.let { tile ->
-            val enabled = prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, false)
+            val enabled = prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, true)
             val limit = prefs.getString(Constants.KEY_HYPERCHARGE_LIMIT, Constants.CHARGE_LIMIT_120W)!!
             tile.label = getString(R.string.hypercharge_tile_label)
             tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE

@@ -11,53 +11,34 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.BatteryManager
 import android.os.IBinder
+import org.lineageos.settings.charge.ChargeControl
 
+/**
+ * The charger firmware enforces the limit itself; this re-applies it when a
+ * charger is plugged in in case the firmware reset its charge control.
+ */
 class ChargeLimitService : Service() {
-    private val batteryReceiver = object : BroadcastReceiver() {
+    private val powerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                Intent.ACTION_BATTERY_CHANGED -> ChargeLimitUtils.evaluate(
-                    context,
-                    batteryPercent(intent)
-                )
-                Intent.ACTION_POWER_DISCONNECTED -> ChargeLimitUtils.resumeCharging(context)
-            }
+            ChargeControl.apply(context)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        registerReceiver(
-            batteryReceiver,
-            IntentFilter().apply {
-                addAction(Intent.ACTION_BATTERY_CHANGED)
-                addAction(Intent.ACTION_POWER_DISCONNECTED)
-            }
-        )
+        registerReceiver(powerReceiver, IntentFilter(Intent.ACTION_POWER_CONNECTED))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        ChargeLimitUtils.evaluate(
-            this,
-            battery?.let(::batteryPercent) ?: -1
-        )
+        ChargeControl.apply(this)
         return START_STICKY
     }
 
     override fun onDestroy() {
-        unregisterReceiver(batteryReceiver)
-        ChargeLimitUtils.resumeCharging(this)
+        unregisterReceiver(powerReceiver)
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    private fun batteryPercent(intent: Intent): Int {
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-        return if (level >= 0 && scale > 0) level * 100 / scale else -1
-    }
 }

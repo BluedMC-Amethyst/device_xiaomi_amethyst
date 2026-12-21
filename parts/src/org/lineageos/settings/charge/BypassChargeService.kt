@@ -6,35 +6,30 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.IBinder
-import android.os.PowerManager
-import org.lineageos.settings.utils.FileUtils
 
+/** Re-targets bypass charging to the current level whenever a charger is plugged in. */
 class BypassChargeService : Service() {
-    private val screenReceiver = object : BroadcastReceiver() {
+    private val powerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            apply(intent.action != Intent.ACTION_SCREEN_OFF)
+            ChargeControl.captureBypassTarget(context)
+            ChargeControl.apply(context)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        registerReceiver(screenReceiver, IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-        })
-        val power = getSystemService(PowerManager::class.java)
-        apply(power?.isInteractive == true)
+        registerReceiver(powerReceiver, IntentFilter(Intent.ACTION_POWER_CONNECTED))
     }
 
-    private fun apply(screenOn: Boolean) {
-        ChargeUtils(this).applyBypassState(screenOn)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ChargeControl.apply(this)
+        return START_STICKY
     }
 
     override fun onDestroy() {
-        unregisterReceiver(screenReceiver)
+        unregisterReceiver(powerReceiver)
         super.onDestroy()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
     override fun onBind(intent: Intent?): IBinder? = null
 }

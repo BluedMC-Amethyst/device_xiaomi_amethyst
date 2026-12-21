@@ -9,11 +9,12 @@ import android.view.Display.HdrCapabilities
 import android.util.Log
 import androidx.preference.PreferenceManager
 import org.lineageos.settings.charge.BypassChargeService
+import org.lineageos.settings.charge.ChargeControl
 import org.lineageos.settings.charge.ChargeUtils
 import org.lineageos.settings.chargelimit.ChargeLimitService
 import org.lineageos.settings.chargelimit.ChargeLimitUtils
 import org.lineageos.settings.airpods.AirPodsController
-import org.lineageos.settings.hypercharge.HyperChargeService
+import org.lineageos.settings.hypercharge.HyperChargeUtils
 import org.lineageos.settings.kprofiles.KProfiles
 import org.lineageos.settings.refreshrate.RefreshUtils
 import org.lineageos.settings.thermal.ThermalUtils
@@ -36,11 +37,11 @@ class BootCompletedReceiver : BroadcastReceiver() {
         AirPodsController.init(context)
         PreferenceManager.setDefaultValues(context, R.xml.hypercharge_settings, false)
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        // The charger firmware can keep charge control across a warm reboot.
+        ChargeControl.apply(context)
         if (prefs.getBoolean(ChargeLimitUtils.PREF_ENABLED, false)) context.startService(Intent(context, ChargeLimitService::class.java))
         if (prefs.getBoolean(ChargeUtils.PREF_BYPASS_CHARGE, false)) context.startService(Intent(context, BypassChargeService::class.java))
-        val enabled = runCatching { prefs.getBoolean(Constants.KEY_HYPERCHARGE_STATUS, true) }.getOrDefault(true)
-        val limit = runCatching { prefs.getString(Constants.KEY_HYPERCHARGE_LIMIT, Constants.CHARGE_LIMIT_120W) }.getOrNull()
-        if (enabled && limit != Constants.CHARGE_LIMIT_120W) context.startService(Intent(context, HyperChargeService::class.java))
+        HyperChargeUtils.apply(context)
         if (FileUtils.fileExists(KProfiles.KPROFILES_AUTO_NODE)) FileUtils.writeLine(KProfiles.KPROFILES_AUTO_NODE, if (prefs.getBoolean(KProfiles.KPROFILES_AUTO_KEY, false)) KProfiles.ON else KProfiles.OFF)
         if (KProfiles.IS_SUPPORTED) FileUtils.writeLine(KProfiles.KPROFILES_MODES_NODE, prefs.getString(KProfiles.KPROFILES_MODES_KEY, FileUtils.readOneLine(KProfiles.KPROFILES_MODES_NODE)) ?: "0")
     }

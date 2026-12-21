@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import org.lineageos.settings.R
+import org.lineageos.settings.charge.ChargeControl
 import org.lineageos.settings.ui.AboutCard
 import org.lineageos.settings.ui.AmethystScaffold
 import org.lineageos.settings.ui.Entrance
@@ -60,7 +61,7 @@ fun ChargeLimitScreen(onBack: () -> Unit) {
             context.startService(service)
         } else {
             context.stopService(service)
-            ChargeLimitUtils.resumeCharging(context)
+            ChargeControl.apply(context)
         }
     }
 

@@ -9,7 +9,6 @@ package org.lineageos.settings.hypercharge
 
 import android.app.Application
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,21 +80,12 @@ class HyperChargeViewModel(application: Application) : AndroidViewModel(applicat
     fun setHyperChargeEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(Constants.KEY_HYPERCHARGE_STATUS, enabled).apply()
         _uiState.update { it.copy(isEnabled = enabled) }
-        syncService(enabled, _uiState.value.currentLimit)
+        HyperChargeUtils.apply(context)
     }
 
     fun setHyperChargeLimit(limit: String) {
         prefs.edit().putString(Constants.KEY_HYPERCHARGE_LIMIT, limit).apply()
         _uiState.update { it.copy(currentLimit = limit) }
-        syncService(_uiState.value.isEnabled, limit)
-    }
-
-    private fun syncService(enabled: Boolean, limit: String) {
-        val intent = Intent(context, HyperChargeService::class.java)
-        if (!enabled || Constants.CHARGE_LIMIT_120W == limit) {
-            context.stopService(intent)
-        } else {
-            context.startService(intent)
-        }
+        HyperChargeUtils.apply(context)
     }
 }

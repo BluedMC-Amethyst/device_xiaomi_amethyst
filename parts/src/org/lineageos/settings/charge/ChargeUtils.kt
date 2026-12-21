@@ -20,10 +20,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import android.content.Intent
-import android.os.PowerManager
 import androidx.preference.PreferenceManager
-import org.lineageos.settings.chargelimit.ChargeLimitUtils
-import org.lineageos.settings.utils.FileUtils
 
 class ChargeUtils(context: Context) {
 
@@ -41,45 +38,24 @@ class ChargeUtils(context: Context) {
 
     fun enableBypassCharge(enable: Boolean) {
         try {
-            sharedPrefs.edit().putBoolean(PREF_BYPASS_CHARGE, enable).apply()
+            sharedPrefs.edit().putBoolean(PREF_BYPASS_CHARGE, enable).commit()
             val intent = Intent(context, BypassChargeService::class.java)
-            if (enable) context.startService(intent) else {
+            if (enable) {
+                ChargeControl.captureBypassTarget(context)
+                context.startService(intent)
+            } else {
                 context.stopService(intent)
-                if (!sharedPrefs.getBoolean(ChargeLimitUtils.PREF_PAUSED, false)) {
-                    FileUtils.writeLine(INPUT_SUSPEND_NODE, "0")
-                    FileUtils.writeLine(BYPASS_CHARGE_NODE, "0")
-                }
+                ChargeControl.apply(context)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to write bypass charge status", e)
         }
     }
 
-    fun applyBypassState(screenOn: Boolean = context.getSystemService(PowerManager::class.java)?.isInteractive == true) {
-        if (sharedPrefs.getBoolean(ChargeLimitUtils.PREF_PAUSED, false)) return
-        val enabled = sharedPrefs.getBoolean(PREF_BYPASS_CHARGE, false)
-        FileUtils.writeLine(INPUT_SUSPEND_NODE, if (enabled && !screenOn) "1" else "0")
-        FileUtils.writeLine(BYPASS_CHARGE_NODE, if (enabled && screenOn) "1" else "0")
-    }
-
-    private fun isNodeAccessible(node: String): Boolean {
-        return try {
-            FileUtils.readOneLine(node)
-            true
-        } catch (e: Exception) {
-            Log.e(TAG, "Node $node not accessible", e)
-            false
-        }
-    }
-
-    fun isBypassChargeSupported(): Boolean {
-        return isNodeAccessible(BYPASS_CHARGE_NODE)
-    }
+    fun isBypassChargeSupported(): Boolean = ChargeControl.isSupported()
 
     companion object {
         private const val TAG = "ChargeUtils"
-        const val BYPASS_CHARGE_NODE = "/sys/class/qcom-battery/charge_control_en"
-        const val INPUT_SUSPEND_NODE = "/sys/class/qcom-battery/input_suspend"
         const val PREF_BYPASS_CHARGE = "bypass_charge"
     }
 }
