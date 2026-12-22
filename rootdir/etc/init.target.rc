@@ -319,10 +319,8 @@ on post-fs-data
     chmod 0660 /sys/class/qcom-battery/charge_control_en
     chown system system /sys/class/qcom-battery/input_suspend
     chmod 0660 /sys/class/qcom-battery/input_suspend
-    chown system system /sys/class/power_supply/battery/charge_control_start_threshold
-    chmod 0660 /sys/class/power_supply/battery/charge_control_start_threshold
-    chown system system /sys/class/power_supply/battery/charge_control_end_threshold
-    chmod 0660 /sys/class/power_supply/battery/charge_control_end_threshold
+    chown system system /sys/class/qcom-battery/smart_chg
+    chmod 0660 /sys/class/qcom-battery/smart_chg
     chown system system /sys/class/power_supply/battery/constant_charge_current_max
     chmod 0660 /sys/class/power_supply/battery/constant_charge_current_max
 

@@ -85,9 +85,8 @@ subsystem mi_display
 # Bypass Charging Control
 /sys/class/qcom-battery     charge_control_en        0660    system  system
 
-# Bypass charging and charge limit: firmware charge control thresholds
-/sys/class/power_supply/battery     charge_control_start_threshold    0660    system  system
-/sys/class/power_supply/battery     charge_control_end_threshold      0660    system  system
+# Bypass charging and charge limit
+/sys/class/qcom-battery     smart_chg                0660    system  system
 
 # Charging Speed Control
 /sys/class/power_supply/battery     constant_charge_current    0660    system  system

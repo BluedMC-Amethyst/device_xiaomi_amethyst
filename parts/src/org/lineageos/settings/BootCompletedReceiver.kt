@@ -37,7 +37,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         AirPodsController.init(context)
         PreferenceManager.setDefaultValues(context, R.xml.hypercharge_settings, false)
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        // The charger firmware can keep charge control across a warm reboot.
+        ChargeControl.reset()
         ChargeControl.apply(context)
         if (prefs.getBoolean(ChargeLimitUtils.PREF_ENABLED, false)) context.startService(Intent(context, ChargeLimitService::class.java))
         if (prefs.getBoolean(ChargeUtils.PREF_BYPASS_CHARGE, false)) context.startService(Intent(context, BypassChargeService::class.java))
